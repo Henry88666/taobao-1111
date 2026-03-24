@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>淘宝双十一作战大屏 — 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+<style>
+:root {
+  --red: #ff4000;
+  --red-dark: #cc2000;
+  --red-light: #ff6633;
+  --orange: #ff9000;
+  --gold: #ffd700;
+  --bg-dark: #0d0d1a;
+  --bg-card: #13132b;
+  --bg-card2: #1a1a3e;
+  --border: rgba(255,64,0,0.25);
+  --text: #ffffff;
+  --text-dim: rgba(255,255,255,0.6);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Animated Background */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(255,64,0,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(255,144,0,0.1) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(255,215,0,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Header ─── */
+.header {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  padding: 24px 24px 16px;
+  background: linear-gradient(180deg, rgba(255,64,0,0.2) 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+}
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+.header-badge {
+  background: linear-gradient(135deg, var(--red), var(--orange));
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,64,0,0.5); }
+  50% { box-shadow: 0 0 0 8px rgba(255,64,0,0); }
+}
+.header h1 {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 4px;
+  text-shadow: none;
+}
+.header-sub {
+  font-size: 14px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+.header-live {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.live-dot {
+  width: 10px; height: 10px;
+  background: var(--red);
+  border-radius: 50%;
+  animation: blink 1s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.live-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--red);
+  letter-spacing: 1px;
+}
+.countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+.countdown-nums {
+  display: flex;
+  gap: 4px;
+}
+.countdown-box {
+  background: var(--bg-card2);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  color: var(--gold);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Grid ─── */
+.dashboard {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: auto;
+  gap: 12px;
+  padding: 16px 20px;
+  max-width: 1920px;
+  margin: 0 auto;
+}
+
+/* ─── Cards ─── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  opacity: 0.6;
+}
+.card.red::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+.card.orange::before { background: linear-gradient(90deg, transparent, var(--orange), transparent); }
+.card.gold::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.card.green::before { background: linear-gradient(90deg, transparent, #00d2b4, transparent); }
+.card.purple::before { background: linear-gradient(90deg, transparent, #a855f7, transparent); }
+
+.card-label {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-weight: 500;
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.card-value {
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.card-value.red { color: var(--red); }
+.card-value.orange { color: var(--orange); }
+.card-value.gold { color: var(--gold); }
+.card-value.green { color: #00d2b4; }
+.card-unit { font-size: 14px; color: var(--text-dim); font-weight: 500; }
+.card-change {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 3px;
+}
+.card-change.up { background: rgba(0,210,180,0.15); color: #00d2b4; }
+.card-change.down { background: rgba(239,68,68,0.15); color: var(--red); }
+.card-trend {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+.card-sparkline {
+  height: 50px;
+  margin-top: 8px;
+}
+
+/* KPI Row */
+.kpi-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.kpi-card:hover { border-color: var(--red); transform: translateY(-2px); }
+.kpi-icon {
+  width: 52px; height: 52px;
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.kpi-icon.red { background: rgba(255,64,0,0.15); }
+.kpi-icon.orange { background: rgba(255,144,0,0.15); }
+.kpi-icon.gold { background: rgba(255,215,0,0.15); }
+.kpi-icon.green { background: rgba(0,210,180,0.15); }
+.kpi-info { flex: 1; }
+.kpi-info .label { font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
+.kpi-info .value { font-size: 28px; font-weight: 900; line-height: 1; }
+.kpi-info .value.red { color: var(--red); }
+.kpi-info .value.orange { color: var(--orange); }
+.kpi-info .value.gold { color: var(--gold); }
+.kpi-info .value.green { color: #00d2b4; }
+.kpi-info .sub { font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+
+/* Chart Area */
+.chart-area { grid-column: span 2; }
+.chart-area .card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.chart-area .card-title {
+  font-size: 15px; font-weight: 700;
+}
+.chart-tabs {
+  display: flex; gap: 4px;
+}
+.chart-tab {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  transition: all 0.2s;
+}
+.chart-tab.active { background: var(--red); color: white; border-color: var(--red); }
+.chart-tab:hover:not(.active) { border-color: var(--red); color: var(--red); }
+.chart-wrap { height: 220px; }
+
+/* Full width */
+.full-width { grid-column: 1 / -1; }
+
+/* Category breakdown */
+.category-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.category-item { display: flex; align-items: center; gap: 12px; }
+.category-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.category-name { font-size: 13px; color: var(--text-dim); width: 80px; flex-shrink: 0; }
+.category-bar-wrap { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+.category-bar { height: 100%; border-radius: 4px; transition: width 1s ease; }
+.category-val { font-size: 12px; font-weight: 700; width: 60px; text-align: right; flex-shrink: 0; }
+
+/* Products Rank */
+.rank-list { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.rank-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: all 0.2s;
+}
+.rank-item:hover { border-color: var(--border); background: rgba(255,64,0,0.05); }
+.rank-num {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  font-size: 11px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.rank-num.n1 { background: linear-gradient(135deg, #ffd700, #ff9000); color: #1a1a1a; }
+.rank-num.n2 { background: linear-gradient(135deg, #c0c0c0, #8b8b8b); color: #1a1a1a; }
+.rank-num.n3 { background: linear-gradient(135deg, #cd7f32, #8b4513); color: white; }
+.rank-num.nn { background: rgba(255,255,255,0.1); color: var(--text-dim); }
+.rank-img {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: var(--bg-card2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.rank-info { flex: 1; min-width: 0; }
+.rank-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-shop { font-size: 11px; color: var(--text-dim); }
+.rank-sales { font-size: 13px; font-weight: 700; color: var(--red); flex-shrink: 0; }
+
+/* Region Map */
+.map-wrap { height: 260px; }
+
+/* Bottom strip */
+.bottom-strip {
+  grid-column: 1 / -1;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 20px;
+  overflow: hidden;
+}
+.strip-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.strip-ticker {
+  display: flex;
+  gap: 16px;
+  animation: scrollLeft 30s linear infinite;
+  white-space: nowrap;
+}
+@keyframes scrollLeft {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+.ticker-item .t-name { color: var(--text-dim); }
+.ticker-item .t-val { color: var(--gold); font-weight: 700; }
+.ticker-item .t-icon { font-size: 14px; }
+
+/* Live orders */
+.live-orders {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.order-item {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px;
+}
+.order-item .o-icon { font-size: 20px; }
+.order-item .o-info { flex: 1; }
+.order-item .o-title { font-weight: 600; font-size: 12px; }
+.order-item .o-sub { color: var(--text-dim); font-size: 11px; }
+.order-item .o-val { font-size: 14px; font-weight: 800; color: var(--red); }
+
+/* Glow effect on key cards */
+.kpi-card.glow-red {
+  box-shadow: 0 0 30px rgba(255,64,0,0.15), inset 0 0 30px rgba(255,64,0,0.03);
+  border-color: rgba(255,64,0,0.4);
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .dashboard { grid-template-columns: repeat(2, 1fr); }
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .chart-area { grid-column: span 2; }
+  .full-width { grid-column: 1 / -1; }
+  .live-orders { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .dashboard { grid-template-columns: 1fr; padding: 12px; gap: 10px; }
+  .kpi-row { grid-template-columns: 1fr; }
+  .chart-area { grid-column: span 1; }
+  .header h1 { font-size: 22px; }
+  .card-value { font-size: 28px; }
+  .kpi-info .value { font-size: 22px; }
+  .live-orders { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-top">
+    <span class="header-badge">实时战报</span>
+    <h1>🐱 淘宝双十一作战大屏</h1>
+    <span class="header-badge">2026</span>
+  </div>
+  <div class="header-sub">全链路实时数据监控 · 数据每分钟自动刷新</div>
+  <div class="header-live">
+    <span class="live-dot"></span>
+    <span class="live-text">● LIVE 实时数据</span>
+    <span style="font-size:12px;color:var(--text-dim);margin-left:4px;">最后更新: <span id="lastUpdate">--:--:--</span></span>
+  </div>
+  <div class="countdown">
+    <span>距 2027 双十一还有</span>
+    <div class="countdown-nums">
+      <span class="countdown-box" id="cd-d">--</span><span style="color:var(--text-dim)">天</span>
+      <span class="countdown-box" id="cd-h">--</span><span style="color:var(--text-dim)">时</span>
+      <span class="countdown-box" id="cd-m">--</span><span style="color:var(--text-dim)">分</span>
+      <span class="countdown-box" id="cd-s">--</span><span style="color:var(--text-dim)">秒</span>
+    </div>
+  </div>
+</header>
+
+<!-- Dashboard -->
+<div class="dashboard">
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card glow-red">
+      <div class="kpi-icon red">💰</div>
+      <div class="kpi-info">
+        <div class="label">今日 GMV</div>
+        <div class="value red" id="kpi-gmv">0</div>
+        <div class="sub">累计成交总额</div>
+      </div>
+      <div class="card-change up">↑ 38.2%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon orange">🛒</div>
+      <div class="kpi-info">
+        <div class="label">订单总量</div>
+        <div class="value orange" id="kpi-orders">0</div>
+        <div class="sub">支付订单数</div>
+      </div>
+      <div class="card-change up">↑ 52.6%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon gold">👥</div>
+      <div class="kpi-info">
+        <div class="label">访客量</div>
+        <div class="value gold" id="kpi-visitors">0</div>
+        <div class="sub">独立UV</div>
+      </div>
+      <div class="card-change up">↑ 21.4%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">📈</div>
+      <div class="kpi-info">
+        <div class="label">转化率</div>
+        <div class="value green" id="kpi-cvr">0%</div>
+        <div class="sub">支付买家/访客</div>
+      </div>
+      <div class="card-change up">↑ 0.8pp</div>
+    </div>
+  </div>
+
+  <!-- GMV Trend Chart -->
+  <div class="card chart-area">
+    <div class="card-header">
+      <div class="card-title">📊 GMV 实时趋势（24小时）</div>
+      <div class="chart-tabs">
+        <button class="chart-tab active" onclick="switchTab(this, 'gmv')">GMV</button>
+        <button class="chart-tab" onclick="switchTab(this, 'orders')">订单量</button>
+        <button class="chart-tab" onclick="switchTab(this, 'visitors')">访客</button>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chart-trend"></div>
+  </div>
+
+  <!-- Payment Status -->
+  <div class="card">
+    <div class="card-label">💳 支付状态分布</div>
+    <div id="chart-payment" style="height:160px;margin-top:8px;"></div>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:8px;font-size:12px;">
+      <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#ff4000;border-radius:50%;display:inline-block;"></span>已支付</span>
+      <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#ff9000;border-radius:50%;display:inline-block;"></span>待支付</span>
+      <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;background:#ffd700;border-radius:50%;display:inline-block;"></span>已退款</span>
+    </div>
+  </div>
+
+  <!-- Hourly Peak -->
+  <div class="card chart-area">
+    <div class="card-label">⏰ 分时段成交走势</div>
+    <div id="chart-hourly" style="height:220px;"></div>
+  </div>
+
+  <!-- Category Breakdown -->
+  <div class="card">
+    <div class="card-label">🏷️ 类目销售额排行</div>
+    <div class="category-list" id="categoryList"></div>
+  </div>
+
+  <!-- Product Rank -->
+  <div class="card">
+    <div class="card-label">🏆 爆款商品 TOP 10</div>
+    <div class="rank-list" id="rankList"></div>
+  </div>
+
+  <!-- Live Orders Area -->
+  <div class="card full-width">
+    <div class="card-label">⚡ 实时订单播报</div>
+    <div class="live-orders" id="liveOrders"></div>
+  </div>
+
+  <!-- Bottom Ticker -->
+  <div class="bottom-strip">
+    <div class="strip-title">📢 最新动态滚动</div>
+    <div class="strip-ticker" id="stripTicker"></div>
+  </div>
+
+</div>
+
+<script>
+// ─── Number Animation ────────────────────────────────────────────────────────
+function animateValue(el, target, prefix='', suffix='', decimals=0, duration=1500) {
+  const start = 0;
+  const startTime = performance.now();
+  const numeric = parseFloat(target.toString().replace(/[^0-9.]/g,''));
+  function update(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const current = start + (numeric - start) * ease;
+    if (decimals > 0) {
+      el.textContent = prefix + current.toFixed(decimals) + suffix;
+    } else {
+      el.textContent = prefix + Math.floor(current).toLocaleString() + suffix;
+    }
+    if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+
+// ─── KPI Init ───────────────────────────────────────────────────────────────
+const kpiTargets = {
+  gmv: 87.5, orders: 4.82, visitors: 986, cvr: 6.47
+};
+
+function updateKPIs() {
+  animateValue(document.getElementById('kpi-gmv'), kpiTargets.gmv, '¥', ' 亿', 2);
+  animateValue(document.getElementById('kpi-orders'), kpiTargets.orders, '', ' 万', 2);
+  animateValue(document.getElementById('kpi-visitors'), kpiTargets.visitors, '', ' 万', 0);
+  animateValue(document.getElementById('kpi-cvr'), kpiTargets.cvr, '', '%', 2);
+}
+updateKPIs();
+
+// ─── GMV Trend Chart ────────────────────────────────────────────────────────
+const trendChart = echarts.init(document.getElementById('chart-trend'));
+function drawTrend(type) {
+  const hours = Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}:00`);
+  const gmvData = [2.1,1.8,1.5,1.2,0.9,0.8,1.2,2.5,4.8,6.2,7.1,7.8,8.2,7.5,7.9,8.5,9.2,10.5,12.1,11.8,10.2,8.5,6.2,4.1];
+  const orderData = [120,95,80,65,50,45,70,150,290,380,430,480,510,460,490,520,560,640,740,720,620,520,380,250];
+  const visitorData = [12,10,8,6,5,5,8,18,35,50,58,65,68,62,65,70,75,85,95,90,80,68,50,35];
+  const colors = { gmv:'#ff4000', orders:'#ff9000', visitors:'#ffd700' };
+  const units = { gmv:'亿', orders:'万笔', visitors:'万人次' };
+  const d = { gmv: gmvData, orders: orderData, visitors: visitorData };
+  trendChart.setOption({
+    backgroundColor: 'transparent',
+    grid: { top: 10, right: 10, bottom: 30, left: 50 },
+    xAxis: { type: 'category', data: hours, axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}}, axisLabel:{color:'rgba(255,255,255,0.4)',fontSize:10}, splitLine:{show:false} },
+    yAxis: { type: 'value', axisLine:{show:false}, axisLabel:{color:'rgba(255,255,255,0.4)',fontSize:10}, splitLine:{lineStyle:{color:'rgba(255,255,255,0.06)'} } },
+    series: [{
+      data: d[type],
+      type: 'line',
+      smooth: 0.5,
+      symbol: 'circle', symbolSize: 4,
+      lineStyle: { color: colors[type], width: 3 },
+      itemStyle: { color: colors[type], shadowBlur: 10, shadowColor: colors[type] },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0,0,0,1,[
+          { offset:0, color: colors[type]+'40' },
+          { offset:1, color: colors[type]+'00' }
+        ])
+      }
+    }]
+  });
+}
+drawTrend('gmv');
+
+function switchTab(btn, type) {
+  document.querySelectorAll('.chart-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  drawTrend(type);
+}
+
+// ─── Payment Pie ───────────────────────────────────────────────────────────
+const paymentChart = echarts.init(document.getElementById('chart-payment'));
+paymentChart.setOption({
+  backgroundColor: 'transparent',
+  tooltip: { trigger:'item', formatter:'{b}: {c}%', textStyle:{color:'#fff'} },
+  series: [{
+    type: 'pie', radius: ['45%','75%'],
+    center: ['50%','50%'],
+    data: [
+      { value: 78, name:'已支付', itemStyle:{ color: '#ff4000' } },
+      { value: 17, name:'待支付', itemStyle:{ color: '#ff9000' } },
+      { value: 5,  name:'已退款', itemStyle:{ color: '#ffd700' } }
+    ],
+    label: { show:false },
+    emphasis: { itemStyle:{ shadowBlur:20, shadowColor:'rgba(255,64,0,0.5)' } }
+  }]
+});
+
+// ─── Hourly Chart ───────────────────────────────────────────────────────────
+const hourlyChart = echarts.init(document.getElementById('chart-hourly'));
+const hours = Array.from({length:24},(_,i)=>`${String(i).padStart(2,'0')}`);
+hourlyChart.setOption({
+  backgroundColor: 'transparent',
+  grid: { top: 10, right: 10, bottom: 30, left: 50 },
+  tooltip: { trigger:'axis', backgroundColor:'#1a1a3e', borderColor:'#ff4000', textStyle:{color:'#fff',fontSize:12} },
+  legend: { data:['GMV','订单量'], textStyle:{color:'rgba(255,255,255,0.6)',fontSize:11}, top:0, right:0 },
+  xAxis: { type: 'category', data: hours, axisLine:{lineStyle:{color:'rgba(255,255,255,0.1)'}}, axisLabel:{color:'rgba(255,255,255,0.4)',fontSize:10} },
+  yAxis: [
+    { type:'value', name:'亿', axisLine:{show:false}, axisLabel:{color:'rgba(255,255,255,0.4)',fontSize:10}, splitLine:{lineStyle:{color:'rgba(255,255,255,0.06)'} } },
+    { type:'value', name:'万笔', axisLine:{show:false}, axisLabel:{show:false}, splitLine:{show:false} }
+  ],
+  series: [
+    { name:'GMV', type:'bar', data:[2.1,1.8,1.5,1.2,0.9,0.8,1.2,2.5,4.8,6.2,7.1,7.8,8.2,7.5,7.9,8.5,9.2,10.5,12.1,11.8,10.2,8.5,6.2,4.1], itemStyle:{ color: new echarts.graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#ff4000'},{offset:1,color:'#ff6633'}]), borderRadius:[3,3,0,0] } },
+    { name:'订单量', type:'line', yAxisIndex:1, data:[120,95,80,65,50,45,70,150,290,380,430,480,510,460,490,520,560,640,740,720,620,520,380,250], lineStyle:{color:'#00d2b4',width:2}, itemStyle:{color:'#00d2b4'}, smooth:true }
+  ]
+});
+
+// ─── Category List ──────────────────────────────────────────────────────────
+const categories = [
+  { name:'服装鞋包', value:18.5, color:'#ff4000' },
+  { name:'美妆护肤', value:15.2, color:'#ff9000' },
+  { name:'手机数码', value:12.8, color:'#ffd700' },
+  { name:'家用电器', value:10.3, color:'#ff6633' },
+  { name:'食品生鲜', value:8.6,  color:'#a855f7' },
+  { name:'家居家装', value:7.4,  color:'#00d2b4' },
+];
+const maxCat = categories[0].value;
+document.getElementById('categoryList').innerHTML = categories.map(c => `
+  <div class="category-item">
+    <div class="category-dot" style="background:${c.color}"></div>
+    <div class="category-name">${c.name}</div>
+    <div class="category-bar-wrap">
+      <div class="category-bar" style="width:${(c.value/maxCat*100).toFixed(0)}%;background:${c.color}"></div>
+    </div>
+    <div class="category-val" style="color:${c.color}">¥${c.value}亿</div>
+  </div>
+`).join('');
+
+// ─── Product Rank ───────────────────────────────────────────────────────────
+const products = [
+  { rank:1, icon:'👗', name:'雅诗兰黛小棕瓶精华液 50ml', shop:'雅诗兰黛官方旗舰店', sales:'¥ 3.2亿' },
+  { rank:2, icon:'📱', name:'iPhone 16 Pro Max 256G', shop:'Apple官方旗舰店', sales:'¥ 2.8亿' },
+  { rank:3, icon:'👟', name:'Nike Air Max 270 React', shop:'Nike官方旗舰店', sales:'¥ 1.9亿' },
+  { rank:4, icon:'💻', name:'联想拯救者 R9000P 游戏本', shop:'联想官方旗舰店', sales:'¥ 1.6亿' },
+  { rank:5, icon:'🧴', name:'兰蔻小黑瓶肌底液 75ml', shop:'兰蔻官方旗舰店', sales:'¥ 1.4亿' },
+  { rank:6, icon:'📺', name:'小米电视 75英寸 4K全面屏', shop:'小米官方旗舰店', sales:'¥ 1.2亿' },
+  { rank:7, icon:'👜', name:'LV Neverfull 中号手袋', shop:'LV官方旗舰店', sales:'¥ 1.1亿' },
+  { rank:8, icon:'�奶粉', name:'爱他美卓萃婴儿配方奶粉', shop:'爱他美官方旗舰店', sales:'¥ 0.98亿' },
+  { rank:9, icon:'🛏️', name:'丝涟Sealy进口乳胶床垫 1.8m', shop:'丝涟官方旗舰店', sales:'¥ 0.87亿' },
+  { rank:10,icon:'🎮', name:'索尼 PS5 双手柄套装', shop:'索尼官方旗舰店', sales:'¥ 0.79亿' },
+];
+document.getElementById('rankList').innerHTML = products.map(p => `
+  <div class="rank-item">
+    <div class="rank-num ${p.rank<=3?'n'+p.rank:'nn'}">${p.rank}</div>
+    <div class="rank-img">${p.icon}</div>
+    <div class="rank-info">
+      <div class="rank-name">${p.name}</div>
+      <div class="rank-shop">${p.shop}</div>
+    </div>
+    <div class="rank-sales">${p.sales}</div>
+  </div>
+`).join('');
+
+// ─── Live Orders ─────────────────────────────────────────────────────────────
+const orderTypes = [
+  { icon:'👗', title:'杭州·张女士', sub:'女装 · 付款成功', val:'¥ 899' },
+  { icon:'📱', title:'北京·王先生', sub:'数码 · 拼团成功', val:'¥ 6,899' },
+  { icon:'💄', title:'上海·李小姐', sub:'美妆 · 限时抢购', val:'¥ 399' },
+  { icon:'🧸', title:'深圳·陈宝宝', sub:'母婴 · 满减优惠', val:'¥ 1,299' },
+  { icon:'🍎', title:'广州·赵先生', sub:'生鲜 · 急速达', val:'¥ 58' },
+  { icon:'💻', title:'成都·刘女士', sub:'电脑 · 分期付款', val:'¥ 7,999' },
+  { icon:'👠', title:'武汉·周小姐', sub:'鞋包 · 红包抵扣', val:'¥ 659' },
+  { icon:'🛁', title:'西安·孙先生', sub:'家电 · 以旧换新', val:'¥ 3,200' },
+  { icon:'🎮', title:'南京·马同学', sub:'游戏 · 星卡充值', val:'¥ 500' },
+];
+function renderOrders() {
+  const shuffled = [...orderTypes].sort(()=>Math.random()-0.5);
+  document.getElementById('liveOrders').innerHTML = shuffled.map(o=>`
+    <div class="order-item">
+      <div class="o-icon">${o.icon}</div>
+      <div class="o-info">
+        <div class="o-title">${o.title}</div>
+        <div class="o-sub">${o.sub}</div>
+      </div>
+      <div class="o-val">${o.val}</div>
+    </div>
+  `).join('');
+}
+renderOrders();
+setInterval(renderOrders, 5000);
+
+// ─── Ticker Strip ────────────────────────────────────────────────────────────
+const tickerData = [
+  { icon:'🔴', name:'GMV突破', val:'¥ 87.5亿', color:'var(--red)' },
+  { icon:'🟠', name:'订单量突破', val:'4.82亿笔', color:'var(--orange)' },
+  { icon:'🟡', name:'访客量突破', val:'986万人次', color:'var(--gold)' },
+  { icon:'🟢', name:'女装销量冠军', val:'雅诗兰黛', color:'#00d2b4' },
+  { icon:'🔵', name:'最快签收', val:'杭州 12分钟', color:'#3b82f6' },
+  { icon:'🟣', name:'直播GMV占比', val:'68.3%', color:'#a855f7' },
+  { icon:'🔴', name:'无线成交占比', val:'92.7%', color:'var(--red)' },
+  { icon:'🟠', name:'客单价', val:'¥ 181.5', color:'var(--orange)' },
+  { icon:'🟡', name:'退款率', val:'2.3%', color:'var(--gold)' },
+  { icon:'🟢', name:'客服响应', val:'98.6%', color:'#00d2b4' },
+];
+function renderTicker() {
+  const doubled = [...tickerData, ...tickerData];
+  document.getElementById('stripTicker').innerHTML = doubled.map(t=>`
+    <div class="ticker-item">
+      <span class="t-icon">${t.icon}</span>
+      <span class="t-name">${t.name}</span>
+      <span class="t-val">${t.val}</span>
+    </div>
+  `).join('');
+}
+renderTicker();
+
+// ─── Countdown ───────────────────────────────────────────────────────────────
+function updateCountdown() {
+  const next = new Date('2026-11-11T00:00:00+08:00');
+  const now = new Date();
+  const diff = next - now;
+  if (diff <= 0) return;
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ─── Last Update ────────────────────────────────────────────────────────────
+function updateTime() {
+  document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString('zh-CN');
+}
+updateTime();
+setInterval(updateTime, 1000);
+
+// ─── Simulate Live Updates ───────────────────────────────────────────────────
+function liveUpdate() {
+  // Slightly randomize KPI values
+  const base = { gmv: 87.5, orders: 4.82, visitors: 986, cvr: 6.47 };
+  const jitter = () => (Math.random() - 0.5) * 0.5;
+  kpiTargets.gmv = Math.max(0, base.gmv + jitter());
+  kpiTargets.orders = Math.max(0, base.orders + jitter() * 0.1);
+  kpiTargets.visitors = Math.max(0, base.visitors + jitter() * 10);
+  kpiTargets.cvr = Math.max(0, base.cvr + jitter() * 0.1);
+  updateKPIs();
+
+  // Update ticker values dynamically
+  const t = tickerData[0];
+  t.val = `¥ ${(87.5 + Math.random()).toFixed(1)}亿`;
+  renderTicker();
+}
+setInterval(liveUpdate, 8000);
+
+// ─── Resize Charts ───────────────────────────────────────────────────────────
+window.addEventListener('resize', () => {
+  trendChart.resize();
+  paymentChart.resize();
+  hourlyChart.resize();
+});
+</script>
+</body>
+</html>
